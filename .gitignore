@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js build & TypeScript caches
+.next/
+out/
+build/
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment & secret files (keep .env.example tracked)
+.env
+.env*.local
+.env.production
+
+# Submitted contact inquiries (private data)
+data/
+
+# Local raw brand archive & temporary logs
+_original_brand/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.out
+*.err
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
