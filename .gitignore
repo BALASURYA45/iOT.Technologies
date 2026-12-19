@@ -16,8 +16,8 @@ next-env.d.ts
 .env*.local
 .env.production
 
-# Submitted contact inquiries (private data)
-data/
+# Submitted contact inquiries (private root data folder only, NOT src/data/)
+/data/
 
 # Local raw brand archive & temporary logs
 _original_brand/

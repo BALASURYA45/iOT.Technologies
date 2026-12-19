@@ -183,7 +183,7 @@ export async function POST(request: NextRequest) {
       .toString("hex")
       .toUpperCase()}`;
     const receivedAt = new Date().toISOString();
-    const deliveryChannels: string[] = ["local-inquiry-log"];
+    const deliveryChannels: string[] = [];
 
     // 1) Optional SMTP Delivery via Nodemailer
     const smtpHost = process.env.SMTP_HOST;
@@ -310,21 +310,40 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Persist locally so inquiries are never dropped
-    await persistInquiryLocally({
-      referenceId,
-      receivedAt,
-      fullName: data.fullName,
-      businessEmail: data.businessEmail,
-      phoneNumber: data.phoneNumber,
-      companyName: data.companyName,
-      country: data.country,
-      serviceRequired: data.serviceRequired,
-      estimatedBudget: data.estimatedBudget,
-      projectTimeline: data.projectTimeline,
-      projectDescription: data.projectDescription,
-      deliveryChannels,
-    });
+    // Persist locally when writable (e.g., local dev / VPS); serverless hosts like Vercel are read-only
+    try {
+      await persistInquiryLocally({
+        referenceId,
+        receivedAt,
+        fullName: data.fullName,
+        businessEmail: data.businessEmail,
+        phoneNumber: data.phoneNumber,
+        companyName: data.companyName,
+        country: data.country,
+        serviceRequired: data.serviceRequired,
+        estimatedBudget: data.estimatedBudget,
+        projectTimeline: data.projectTimeline,
+        projectDescription: data.projectDescription,
+        deliveryChannels: [...deliveryChannels, "local-inquiry-log"],
+      });
+      deliveryChannels.push("local-inquiry-log");
+    } catch (fsErr) {
+      console.warn(
+        "[contact-api] Local file storage skipped (read-only environment):",
+        fsErr instanceof Error ? fsErr.message : fsErr
+      );
+    }
+
+    if (deliveryChannels.length === 0) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Contact delivery is not configured on this server yet. Please email indo.tamiltechnologies@gmail.com or reach us on WhatsApp (+91 9750009955).",
+        },
+        { status: 503 }
+      );
+    }
 
     return NextResponse.json(
       {
